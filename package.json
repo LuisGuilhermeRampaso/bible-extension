@@ -8,12 +8,14 @@
     "fetch-bibles": "node scripts/fetch-bibles.mjs",
     "store-assets": "node store/build.mjs",
     "build": "tsc && vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test": "vitest run"
   },
   "devDependencies": {
-    "@types/node": "^22.10.0",
     "@types/chrome": "^0.0.254",
+    "@types/node": "^22.10.0",
     "typescript": "~5.9.3",
-    "vite": "^7.2.4"
+    "vite": "^7.2.4",
+    "vitest": "^5.1.2"
   }
 }
