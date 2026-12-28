@@ -1,118 +1,76 @@
-# 📖 Bíblia Online — Extensão para Chrome
+# Bíblia Online
 
-Extensão para Google Chrome que permite ler a Bíblia Sagrada diretamente no navegador, em português e inglês, com navegação rápida e intuitiva entre livros e capítulos.
+A Chrome extension for reading and searching the whole Bible offline, in Portuguese and English. It is [published on the Chrome Web Store](https://chromewebstore.google.com/detail/b%C3%ADblia-online/pbfabhcohemllmkacfbmkagdnjmhinhm). The interface is in Portuguese.
 
----
+![Search results for a phrase, with the matching words highlighted](store/out/screenshots/02-busca.png)
 
-## ✨ Funcionalidades
+## Features
 
-- 📚 Bíblia completa em **Português** (Almeida JFA e Bíblia Livre) e **Inglês** (KJV)
-- ⚡ Navegação rápida entre livros e capítulos
-- 💾 Salva o último capítulo lido e a versão escolhida
-- 🖍️ Marcação de versículos por cor e cópia formatada
-- 🌗 Tema claro/escuro e três tamanhos de fonte
-- 🌐 Dados via [Bible API](https://bible-api.com) e [getBible](https://getbible.net)
+- Three complete translations: Almeida (1911), Bíblia Livre and King James Version
+- Search by reference (`Jo 3:16`, `1co 13`, `gn 1:1-5`) or by words in the whole Bible
+- Verse highlights in four colors, and copying of one or more verses with their reference
+- Light and dark themes, and three text sizes
+- Reopens at the verse where you stopped reading
+- Keyboard: `/` opens the search and `Esc` closes it
 
----
+## Run it locally
 
-## 🛠️ Tecnologias
-
-| Tecnologia | Uso |
-|---|---|
-| TypeScript | Lógica da extensão |
-| Vite | Build e bundling |
-| Chrome Extension Manifest V3 | API da extensão |
-| Bible API e getBible | Dados bíblicos |
-| chrome.storage.local | Preferências, última leitura e marcações |
-| IndexedDB | Cache das respostas das APIs |
-
----
-
-## 🚀 Como instalar (modo desenvolvedor)
-
-1. Clone o repositório:
-   ```bash
-   git clone https://github.com/LuisGuilhermeRampaso/bible-extension.git
-   cd bible-extension
-   ```
-
-2. Instale as dependências:
-   ```bash
-   npm install
-   ```
-
-3. Gere o build:
-   ```bash
-   npm run build
-   ```
-
-4. No Chrome, acesse `chrome://extensions/`
-
-5. Ative o **Modo desenvolvedor** (canto superior direito)
-
-6. Clique em **"Carregar sem compactação"** e selecione a pasta `dist/`
-
----
-
-## 📁 Estrutura do Projeto
-
-```
-bible-extension/
-├── src/
-│   ├── popup/          # Interface da extensão
-│   │   ├── pages/      # Páginas (livros, capítulos, leitura)
-│   │   ├── router.ts   # Estado de navegação entre páginas
-│   │   ├── state.ts    # Preferências e última leitura
-│   │   └── ui.ts       # Componentes de UI
-│   └── lib/
-│       ├── api/        # Clientes das APIs de Bíblia
-│       ├── domain/     # Cânon (livros, capítulos, nomes) e títulos de seção
-│       └── storage/    # chrome.storage e cache em IndexedDB
-├── public/             # Ícones e dados estáticos copiados para dist/
-├── manifest.json       # Manifesto da extensão (MV3)
-├── vite.config.ts      # Configuração do Vite
-└── tsconfig.json       # Configuração do TypeScript
-```
-
----
-
-## 📜 Scripts
+Requires Node.js 22.12 or newer.
 
 ```bash
-npm run dev      # Modo desenvolvimento com hot reload
-npm run build    # Build de produção (gera pasta dist/)
-npm run preview  # Preview do build
+git clone https://github.com/LuisGuilhermeRampaso/bible-extension.git
+cd bible-extension
+npm install
+npm run build
 ```
 
----
+Then open `chrome://extensions`, turn on **Developer mode**, click **Load unpacked** and choose the `dist/` folder.
 
-## 🔑 Permissões necessárias
+| Command | What it does |
+|---|---|
+| `npm run build` | Checks the types and builds the extension into `dist/` |
+| `npm test` | Runs the tests |
+| `npm run fetch-bibles` | Downloads the texts again and rebuilds `public/data/` |
 
-- `storage` — Para salvar preferências, último capítulo lido e marcações
-- `https://bible-api.com/*` — Almeida (JFA) e KJV
-- `https://api.getbible.net/*` — Bíblia Livre
+## Technical decisions
 
----
+- **The text ships with the extension.** Each book is one JSON file, loaded when it is needed. Reading and searching work offline, with no rate limits. If a file cannot be read, the extension falls back to a public API and caches the answer in IndexedDB.
+- **Search runs in the browser.** What you type never leaves your computer. Accents and letter case are ignored, and a term must match the start of a word.
+- **Accents still matter in one case.** In Portuguese, "Jó" is Job and "Jo" is short for John, so the reference parser checks the accent before removing it.
+- **Verse numbers stay aligned.** A verse missing in a source is stored as an empty string, so the ones after it keep their numbers.
+- **No runtime dependencies.** The popup is plain TypeScript and the DOM. The only Chrome permission is `storage`.
 
-## 📚 Fontes e licenças
+## Tests
 
-Os textos vêm embutidos no pacote (`public/data/<versão>/<LIVRO>.json`), gerados por `npm run fetch-bibles` a partir do [getBible](https://getbible.net). A leitura funciona offline; as APIs só são usadas como reserva se um arquivo falhar.
+The tests cover the reference parser, the search rules, the copied text and the network fallback. They also check the real data: all 66 books in the three translations must have the expected number of chapters and no empty chapter.
 
-- **Bíblia Livre**: Creative Commons Atribuição 3.0 Brasil (CC BY 3.0 BR) — [biblialivre](http://sites.google.com/site/biblialivre). A atribuição é obrigatória. No Salmo 46 o versículo 3 está incorporado ao 2 na própria fonte.
-- **Almeida (JFA)**: edição de 1911 (reimpressão de 1900), digitalização distribuída sob GPL pelo getBible (fonte: [manuscript4u](https://sites.google.com/site/manuscript4u/download)). O texto original é de domínio público.
-- **KJV**: módulo do [CrossWire Bible Society](https://gitlab.com/crosswire-bible-society/kjv), distribuído sob GPL com permissão de uso para qualquer fim. A KJV é de domínio público fora do Reino Unido.
-- **Fonte Lora**: SIL Open Font License.
+GitHub Actions runs the build and the tests on every pull request.
 
----
+## Project structure
 
-## 👤 Autor
+```
+src/
+├── popup/          Interface: pages, navigation and saved preferences
+└── lib/
+    ├── api/        Bundled text and the network fallback
+    ├── domain/     Books, references, search and versions
+    └── storage/    chrome.storage and IndexedDB
+public/data/        Bible texts, one JSON file per book
+scripts/            Script that downloads the texts
+tests/              Unit and data tests
+```
 
-**Luis Guilherme Rampaso**  
-Desenvolvedor de Soluções  
-[GitHub](https://github.com/LuisGuilhermeRampaso)
+## Text sources and licenses
 
----
+The texts were downloaded from [getBible](https://getbible.net).
 
-## 📄 Licença
+- **Bíblia Livre**: [Creative Commons Attribution 3.0 Brazil](https://creativecommons.org/licenses/by/3.0/br/), from [Bíblia Livre](https://sites.google.com/site/biblialivre). Attribution is required. In Psalm 46, the source itself merges verse 3 into verse 2.
+- **Almeida**: 1911 edition (reprint of 1900). The digital version is distributed under the GPL by getBible, from [manuscript4u](https://sites.google.com/site/manuscript4u/download). The original text is in the public domain.
+- **King James Version**: [CrossWire Bible Society](https://gitlab.com/crosswire-bible-society/kjv) module, distributed under the GPL. The text is in the public domain outside the United Kingdom.
+- **Lora font**: SIL Open Font License.
 
-MIT License — sinta-se livre para usar e modificar.
+The code is under the [MIT License](LICENSE). See also the [privacy policy](PRIVACY.md).
+
+## Author
+
+Luis Guilherme Rampaso: [GitHub](https://github.com/LuisGuilhermeRampaso) · [LinkedIn](https://www.linkedin.com/in/luis-rampaso)
